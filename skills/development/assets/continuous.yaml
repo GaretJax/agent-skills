@@ -1,0 +1,22 @@
+schema: 1
+profile: established
+versioning: git
+publications:
+  snapshots:
+    action: release
+    destination: snapshot registry
+    triggers:
+      - push: main
+        revisions: each
+  preview:
+    action: deploy
+    destination: staging
+    triggers:
+      - push: main
+        revisions: head
+  stable:
+    action: release
+    destination: stable registry
+    versioning: semver
+    triggers:
+      - tag: 'v*'

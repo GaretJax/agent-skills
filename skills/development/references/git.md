@@ -13,7 +13,7 @@ Revisit the decision when scope grows. If a direct change grows into a reviewed 
 
 ## Check what a push will trigger
 
-Read the workflows for the intended branch, event and tag pattern. Record the triggers that matter to this task. A push to the default branch can deploy a site. Pushing a version tag can publish a package. Manual dispatch may build artifacts without publishing them.
+Use [the publication preview](releases.md#map-the-effects) and read the workflows for the intended branch, event and tag pattern. Record the triggers that matter to this task. A push to the default branch can deploy a site. Pushing a version tag can publish a package. Manual dispatch may build artifacts without publishing them.
 
 Account for these effects when checking the scope of the request and the relevant action limits. If publication is outside scope, leave the change local or on an authorized topic branch. When publishing a release, verify the exact reviewed revision and push only its intended tag. Check each triggered job separately before claiming success.
 

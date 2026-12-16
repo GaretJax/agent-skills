@@ -58,6 +58,10 @@ For `inherit`, check contributor instructions, tooling and consistent recent pro
 
 An explicit strategy takes precedence over a fallback. If the host prohibits the selected method, report the conflict. A direct commit does not require a merge. See the [Git workflow](git.md) for examples.
 
+### Publication targets
+
+An optional top-level `publications` mapping describes the effects of branch pushes, tag pushes, published releases, manual runs and schedules. Each target selects its own triggers and can override the project's version scheme. Omission leaves the effects unknown. See [versioning and delivery](releases.md) for the event syntax and verification procedure.
+
 ### Action limits
 
 `autonomy` maps `commit`, `push`, `issue` (creating or editing), `open-pr`, `merge`, `release` (including tags and publication) and `deploy` to these values.

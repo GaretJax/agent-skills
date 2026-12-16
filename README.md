@@ -42,6 +42,19 @@ python3 -m venv .venv
 
 Expect a topic branch, a plan, a pull request, independent review and documentation of the break. Omit both change flags to see the base policy. The output describes what the workflow requires. Agents still need authorization to perform actions.
 
+### Preview automated publication
+
+One repository can publish [snapshots for every commit, staging for the tip and stable packages on tags](skills/development/assets/continuous.yaml). Each target has its own destination, triggers and version scheme. Preview an event from this collection's root.
+
+```sh
+skill=skills/development
+.venv/bin/python "$skill/scripts/resolve.py" "$skill/assets/continuous.yaml" --push main
+.venv/bin/python "$skill/scripts/resolve.py" "$skill/assets/paretorium.yaml" --tag v0.2.0
+.venv/bin/python "$skill/scripts/resolve.py" "$skill/assets/paretorium.yaml" --manual release.yml --ref refs/heads/main
+```
+
+The first preview selects snapshots and staging. The second selects PyPI. The third lists no publication because Paretorium's manual release workflow only builds and checks artifacts. The [release guide](skills/development/references/releases.md) explains what to verify against real CI before acting. These commands perform no network operations.
+
 ### Contributing another skill
 
 Add `skills/<name>/SKILL.md` with a name and description in YAML front matter. Keep its examples, references and scripts alongside it and link it here. Put tests in [tests/](tests/). Run the suite from the collection root.

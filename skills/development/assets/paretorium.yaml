@@ -1,0 +1,23 @@
+schema: 1
+profile: emerging
+changes:
+  breaking:
+    compatibility: migration
+    review: independent
+  release:
+    tests: full
+publications:
+  docs:
+    action: deploy
+    destination: paretorium.stoppani.name
+    versioning: git
+    triggers:
+      - push: main
+        revisions: head
+      - manual: docs.yml
+        ref: refs/heads/main
+  package:
+    action: release
+    destination: PyPI
+    triggers:
+      - tag: 'v*'

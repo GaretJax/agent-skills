@@ -34,8 +34,6 @@ Choose the branch using the [Git workflow](git.md). Check which pushes, merges a
 
 Follow the [Git workflow](git.md) for commit boundaries, message style, PR content and integration. For independent review, wait for an eligible reviewer other than the author to approve the current change.
 
-## Release only when requested
+## Account for automated publication
 
-Find the current release, authoritative version source and existing release tooling. Check tags, changelog and artifact contents. Under SemVer, distinguish compatible fixes, compatible additions and incompatible changes. Inspect local rules for prereleases and 0.x. Under CalVer, follow the project's date format, time zone and same-period counter. For sequential versions, use the project's next available number. For Git-derived versions, use the configured derivation. For `none`, skip version updates.
-
-Report the proposed version if the rule is ambiguous. Treat tagging, publishing and deploying as separate actions. Verify each completed action against the intended revision.
+Use [versioning and delivery](releases.md) to identify each affected output, check the event and applicable permissions, select a version when needed and verify actual delivery. Include the release change kind for deliberate releases and apply the corresponding checks to any automatic release before triggering it.

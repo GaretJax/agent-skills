@@ -6,6 +6,8 @@ from pathlib import Path
 
 import yaml
 
+import publications
+
 PROFILES = Path(__file__).resolve().parents[1] / "references" / "profiles.yaml"
 KINDS = ("editorial", "maintenance", "bugfix", "feature", "refactor",
          "architectural", "breaking", "experiment", "release")
@@ -63,7 +65,7 @@ def resolve(config, kinds, *, multi_step=False, high_risk=False):
     profile = config.get("profile")
     if not isinstance(profile, str) or profile not in data["profiles"]:
         raise ValueError(f"expected profile from {list(data['profiles'])}")
-    reserved = {"schema", "profile", "autonomy", "changes"}
+    reserved = {"schema", "profile", "autonomy", "changes", "publications"}
     overrides = {k: v for k, v in config.items() if k not in reserved}
     check(overrides, OPTIONS, "project")
     actions = config.get("autonomy", {})
@@ -78,6 +80,9 @@ def resolve(config, kinds, *, multi_step=False, high_risk=False):
     }
     if policy["tracking"] == "inherit":
         policy["fallbacks"]["tracking"] = data["tracking_fallbacks"][profile]
+    policy["publications"] = publications.validate(
+        config.get("publications", {}), policy, OPTIONS["versioning"]
+    )
     rules = config.get("changes", {})
     if not isinstance(rules, dict):
         raise ValueError("changes must be a mapping")
@@ -108,10 +113,27 @@ def main():
                         help="The task has dependent implementation steps")
     parser.add_argument("--high-risk", action="store_true",
                         help="A mistake would be costly to reverse")
+    events = parser.add_mutually_exclusive_group()
+    for name in publications.EVENTS:
+        label = "WORKFLOW" if name in ("manual", "schedule") else "NAME"
+        events.add_argument("--" + name, metavar=label,
+                            help=f"Preview declared effects of a {name} event")
+    parser.add_argument("--ref", help="Full ref for a manual or scheduled workflow")
     args = parser.parse_args()
     try:
-        policy = resolve(read(args.config), args.change,
-                         multi_step=args.multi_step, high_risk=args.high_risk)
+        config = read(args.config)
+        flags = {"multi_step": args.multi_step, "high_risk": args.high_risk}
+        policy = resolve(config, args.change, **flags)
+        event = next((key for key in publications.EVENTS if getattr(args, key) is not None), None)
+        if event:
+            preview = publications.preview(
+                policy["publications"], event, getattr(args, event), args.ref
+            )
+            if any(t["action"] == "release" for t in preview["candidates"].values()):
+                policy = resolve(config, [*args.change, "release"], **flags)
+            policy["publication_preview"] = preview
+        elif args.ref is not None:
+            parser.error("--ref requires --manual or --schedule")
         print(json.dumps(policy, indent=2))
     except (ValueError, OSError, yaml.YAMLError) as exc:
         parser.error(str(exc))

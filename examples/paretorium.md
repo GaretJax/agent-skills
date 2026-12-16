@@ -24,6 +24,20 @@ changes:
 
 This proposal adds a topic branch and PR for each change while keeping issues optional. It inherits the existing subject style and release process. With no established PR merge strategy, use a merge commit. The linear commit history alone cannot tell us how to merge a future PR.
 
+## Preview publication separately for each output
+
+The [complete example](../skills/development/assets/paretorium.yaml) adds the effects of the two workflows in this snapshot. These are candidate outcomes subject to workflow checks.
+
+| Event | Documentation | Python package |
+| --- | --- | --- |
+| Pull request | Check build | No publication |
+| Push to `main` | Check and deploy the tip | No publication |
+| Manual `docs.yml` on `main` | Check and deploy | No publication |
+| Manual `release.yml` on `main` | No deployment | Test and build only |
+| Push of `v0.2.0` | No deployment | Eligible to publish after validation |
+
+For a tag push, verify that the revision belongs to `main` and the tag matches `v` followed by the exact version in `pyproject.toml`. A `v*` prefix alone is insufficient.
+
 ## Walk through a change
 
 Suppose a maintainer requests a new diagram export format. Check the relevant backlog entry and define how a user will verify the output. Work on a topic branch. Include the implementation, tests, example and user-facing reference in the same logical change. Follow the [test instructions](https://github.com/GaretJax/paretorium/blob/e545cfa99dd53cebdca5f823e94140c5c11be55d/README.md#tests) and [documentation checks](https://github.com/GaretJax/paretorium/blob/e545cfa99dd53cebdca5f823e94140c5c11be55d/docs-deployment.md). Inspect downloadable examples for private data and unintended generated files.
