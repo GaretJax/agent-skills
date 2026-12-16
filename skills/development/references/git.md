@@ -45,6 +45,8 @@ For `conventional`, select the type by user-visible intent. Prefer `fix` for a c
 
 Explain the problem, outcome, verification and any compatibility or recovery concerns. Link relevant issues. Inspect both the cumulative diff against the intended base and the individual commits that would survive integration. Split unrelated work before deciding how to integrate it.
 
+When the project uses Conventional Commits, give the PR a conventional title as well. On GitHub, prefer using the PR title as the default merge commit subject instead of the generated `Merge pull request #…` subject. Check the final subject when merging. If release automation creates PRs, give those PRs a conventional title too, for example `chore(release): v1.2.3` for a bookkeeping-only release PR.
+
 ## Integrate
 
 Apply the configured method or established convention. Otherwise create a merge commit, even when a fast-forward is possible. Preserve the branch topology and the commits as reviewed. This choice says nothing about retaining the remote branch name. Do not silently squash checkpoints.

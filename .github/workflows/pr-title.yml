@@ -1,0 +1,23 @@
+name: PR title
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+
+permissions: {}
+
+jobs:
+  pr-title:
+    name: Conventional PR title
+    runs-on: ubuntu-latest
+    env:
+      PR_TITLE: ${{ github.event.pull_request.title }}
+    steps:
+      - name: Check the merge commit subject
+        shell: bash
+        run: |
+          types='build|chore|ci|docs|feat|fix|perf|refactor|style|test'
+          pattern="^($types)(\([^()[:space:]]+\))?!?: [^[:space:]].*$"
+          if ! [[ "$PR_TITLE" =~ $pattern ]]; then
+            echo '::error::Use a title such as "docs: update the guide".'
+            exit 1
+          fi
