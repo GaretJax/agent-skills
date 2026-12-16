@@ -1,0 +1,90 @@
+import json
+from pathlib import Path
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+import unittest
+
+SKILL = Path(__file__).resolve().parents[1] / "skills" / "development"
+sys.path.insert(0, str(SKILL / "scripts"))
+import resolve
+
+
+def project(**kwargs):
+    return {"schema": 1, "profile": "exploratory", **kwargs}
+
+
+class DevelopmentTests(unittest.TestCase):
+    def test_profiles(self):
+        for profile, pr, review, tests in [
+            ("exploratory", "optional", "self", "targeted"),
+            ("emerging", "required", "self", "regression"),
+            ("established", "required", "independent", "regression"),
+            ("maintenance", "required", "independent", "full"),
+        ]:
+            with self.subTest(profile=profile):
+                out = resolve.resolve(project(profile=profile), [])
+                self.assertEqual((out["pr"], out["review"], out["tests"]), (pr, review, tests))
+                self.assertTrue(all(v == "explicit" for v in out["autonomy"].values()))
+                self.assertEqual(out["versioning"], "inherit")
+
+    def test_multiple_kinds(self):
+        config = project(changes={
+            "breaking": {"tests": "full", "review": "independent"},
+            "feature": {"tests": "regression", "plan": "required"},
+        })
+        out = resolve.resolve(config, ["feature", "breaking"])
+        self.assertEqual(out, resolve.resolve(config, ["breaking", "feature", "feature"]))
+        self.assertEqual(out["tests"], "full")
+        self.assertEqual(out["plan"], "required")
+        self.assertEqual(out["pr"], "required")
+        self.assertEqual(out["branch"], "topic")
+        self.assertEqual(resolve.resolve(config, [])["branch"], "direct-allowed")
+
+    def test_rules_cannot_relax_project(self):
+        config = project(profile="maintenance", changes={"editorial": {
+            "tests": "targeted", "issue": "optional", "review": "self"}})
+        out = resolve.resolve(config, ["editorial"])
+        self.assertEqual(out["tests"], "full")
+        self.assertEqual(out["issue"], "required")
+        self.assertEqual(out["review"], "independent")
+
+    def test_example_action_limits(self):
+        out = resolve.resolve(resolve.read(SKILL / "assets/exploratory.yaml"), ["bugfix"])
+        self.assertEqual(out["autonomy"]["commit"], "allowed")
+        self.assertEqual(out["autonomy"]["push"], "explicit")
+        self.assertEqual(out["merge"], "squash")
+        self.assertEqual(out["pr"], "optional")
+
+    def test_established_example(self):
+        out = resolve.resolve(resolve.read(SKILL / "assets/established.yaml"), ["release"])
+        self.assertEqual(out["versioning"], "calver")
+        self.assertEqual(out["merge"], "rebase")
+        self.assertEqual(out["tests"], "full")
+
+    def test_invalid_configuration(self):
+        for config in [None, {}, project(schema=True), project(schema=2),
+                       project(profile="missing"), project(test="full"),
+                       project(changes={"feature": {"tests": "skip"}}),
+                       project(changes={"typo": {}}), project(autonomy={"push": True}),
+                       project(autonomy={"force": "allowed"}), project(changes=[])]:
+            with self.subTest(config=config), self.assertRaises(ValueError):
+                resolve.resolve(config, [])
+
+    def test_duplicate_keys(self):
+        with TemporaryDirectory() as root:
+            path = Path(root) / "policy.yaml"
+            path.write_text("schema: 1\nprofile: established\nprofile: exploratory\n")
+            with self.assertRaisesRegex(ValueError, "duplicate"):
+                resolve.read(path)
+
+    def test_cli_from_another_directory(self):
+        with TemporaryDirectory() as root:
+            result = subprocess.run(
+                [sys.executable, str(SKILL / "scripts/resolve.py"),
+                 str(SKILL / "assets/exploratory.yaml"), "--change", "architectural",
+                 "--change", "breaking"], cwd=root, capture_output=True, check=True, text=True)
+            policy = json.loads(result.stdout)
+            self.assertEqual(policy["review"], "independent")
+            self.assertEqual(policy["compatibility"], "document")
+            self.assertEqual(policy["branch"], "topic")

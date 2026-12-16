@@ -1,0 +1,14 @@
+schema: 1
+profile: exploratory
+versioning: semver
+merge: squash
+messages: conventional
+autonomy:
+  commit: allowed
+changes:
+  architectural:
+    plan: required
+    pr: required
+    review: independent
+  breaking:
+    compatibility: document

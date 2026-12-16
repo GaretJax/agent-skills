@@ -1,0 +1,9 @@
+schema: 1
+profile: established
+versioning: calver
+merge: rebase
+changes:
+  breaking:
+    tests: full
+  release:
+    tests: full

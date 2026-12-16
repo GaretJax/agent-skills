@@ -1,0 +1,4 @@
+interface:
+  display_name: "Development"
+  short_description: "Apply a project’s development and review workflow"
+  default_prompt: "Use $development to plan and implement this change under the project’s workflow."

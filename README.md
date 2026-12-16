@@ -1,0 +1,46 @@
+# Agent skills
+
+A collection of reusable skills for coding agents. Each directory under [skills/](skills/) is self-contained. Copy the whole directory into your agent's skill search path, or point the agent at its `SKILL.md`.
+
+## [Development](skills/development/SKILL.md)
+
+Adapt the development workflow to the project and the change. A prototype can accept a broad checkpoint commit while still requiring a reviewed pull request for an architectural change. Versioning, merge strategy and agent permissions are independent choices.
+
+Start with a project-root `.development.yaml` like this one.
+
+```yaml
+schema: 1
+profile: exploratory
+versioning: semver
+merge: squash
+changes:
+  architectural:
+    plan: required
+    review: independent
+```
+
+Choose from `exploratory`, `emerging`, `established` and `maintenance`. See the [policy guide](skills/development/references/policy.md) for defaults and precedence, the [practices](skills/development/references/practices.md) for the workflow, and [examples](skills/development/assets/) for starting configurations.
+
+Try a prompt such as “Use the development skill to plan a breaking API change. Explain what needs review and stop before editing.”
+
+### Preview the policy
+
+Run these commands from this collection's root with Python 3.10 or later. The resolver reads YAML and prints JSON. It makes no repository changes.
+
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install -r skills/development/scripts/requirements.txt
+.venv/bin/python skills/development/scripts/resolve.py \
+  skills/development/assets/exploratory.yaml \
+  --change architectural --change breaking
+```
+
+Expect a topic branch, a plan, a pull request, independent review and documentation of the break. Omit both change flags to see the base policy. The output describes what the workflow requires. Agents still need authorization to perform actions.
+
+### Contributing another skill
+
+Add `skills/<name>/SKILL.md` with a name and description in YAML front matter. Keep its examples, references and scripts alongside it and link it here. Put tests in [tests/](tests/). Run the suite from the collection root.
+
+```sh
+.venv/bin/python -m unittest discover -s tests -v
+```

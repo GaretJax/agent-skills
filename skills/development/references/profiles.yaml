@@ -1,0 +1,54 @@
+defaults:
+  versioning: inherit
+  merge: inherit
+  messages: inherit
+  autonomy:
+    commit: explicit
+    push: explicit
+    issue: explicit
+    open-pr: explicit
+    merge: explicit
+    release: explicit
+    deploy: explicit
+
+profiles:
+  exploratory:
+    branch: direct-allowed
+    commits: checkpoint
+    issue: optional
+    plan: optional
+    pr: optional
+    review: self
+    tests: targeted
+    docs: affected
+    compatibility: flexible
+  emerging:
+    branch: topic
+    commits: logical
+    issue: optional
+    plan: optional
+    pr: required
+    review: self
+    tests: regression
+    docs: affected
+    compatibility: document
+  established:
+    branch: topic
+    commits: atomic
+    issue: required
+    plan: required
+    pr: required
+    review: independent
+    tests: regression
+    docs: affected
+    compatibility: migration
+  maintenance:
+    branch: topic
+    commits: atomic
+    issue: required
+    plan: required
+    pr: required
+    review: independent
+    tests: full
+    docs: affected
+    compatibility: preserve
