@@ -83,6 +83,10 @@ Leave out `--pr-kind` if unverified; the preview includes possible PR-specific e
 
 ### Contributing another skill
 
+Use a Conventional Commit PR title, such as `docs(development): clarify release review`.
+GitHub checks the title on PRs and uses it as the default merge commit subject.
+Keep that subject when merging.
+
 Add `skills/<name>/SKILL.md` with a name and description in YAML front matter. Keep its examples, references and scripts alongside it and link it here. Put tests in [tests/](tests/). Run the suite from the collection root.
 
 ```sh
