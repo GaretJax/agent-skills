@@ -13,9 +13,9 @@ Revisit the decision when scope grows. If a direct change grows into a reviewed 
 
 ## Check what a push will trigger
 
-Use [the publication preview](releases.md#map-the-effects) and read the workflows for the intended branch, event and tag pattern. Record the triggers that matter to this task. A push to the default branch can deploy a site. Pushing a version tag can publish a package. Manual dispatch may build artifacts without publishing them.
+Use [the publication preview](releases.md#map-the-effects) and read the workflows for the intended branch, event and tag pattern. Record the triggers that matter to this task. A push to the default branch can deploy a site. A version tag push or a release PR merge can publish a package. Use a merge preview for PR merges so branch-update effects are included too. Manual dispatch may build artifacts without publishing them.
 
-Warn before the first publishing push or merge each session. Follow [the session rules](releases.md#check-authorization-before-triggering-automation) and reuse explicit approval for matching operations without another prompt. If publication is outside scope, leave the change local or on an authorized topic branch. When publishing a release, verify the exact reviewed revision and push only its intended tag. Check each triggered job separately before claiming success.
+Warn before the first publishing push or merge each session. Follow [the session rules](releases.md#check-authorization-before-triggering-automation) and reuse explicit approval for matching operations without another prompt. If publication is outside scope, leave the change local or on an authorized topic branch. When publishing a release, verify the exact reviewed revision. If the tag push starts the release, push only its intended tag. Check each triggered job separately before claiming success.
 
 ## Decide what belongs together
 

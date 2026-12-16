@@ -63,14 +63,23 @@ skill=skills/development
 .venv/bin/python "$skill/scripts/resolve.py" "$skill/assets/paretorium.yaml" --manual release.yml --ref refs/heads/main
 ```
 
-The first preview selects snapshots and staging. The second selects PyPI. The third lists no publication because Paretorium's manual release workflow only builds and checks artifacts. The [release guide](skills/development/references/releases.md) explains what to verify against real CI before acting. These commands perform no network operations.
+The first preview selects snapshots and staging. The second selects PyPI. The third lists no publication because Paretorium's manual release workflow only builds and checks artifacts.
+
+In a [release PR workflow](skills/development/assets/release-pr.yaml), an ordinary merge updates the docs, while merging the release PR also publishes the package and its release notes:
+
+```sh
+.venv/bin/python "$skill/scripts/resolve.py" "$skill/assets/release-pr.yaml" --merge main --pr-kind ordinary
+.venv/bin/python "$skill/scripts/resolve.py" "$skill/assets/release-pr.yaml" --merge main --pr-kind release
+```
+
+Leave out `--pr-kind` if unverified; the preview includes possible PR-specific effects. The [release guide](skills/development/references/releases.md) explains what to verify against real CI before acting. These commands perform no network operations.
 
 ### Release defaults
 
 - **Session approval.** Before the first publishing push or merge, the agent warns about downstream effects. You can authorize one operation or matching operations for this session. A new session starts fresh.
 - **New versioned libraries.** Use `--new-library` when no convention exists. The default is SemVer starting at `0.1.0`. A breaking change before 1.0 increments the minor version.
 - **Continuous releases from main.** Use GitHub Releases. Prefer generating the same notes into the artifact at build time. Keep changelogs for this stream out of Git.
-- **Tagged releases.** Choose the notes format and channel per project. Documentation deployments alone do not create package release notes.
+- **Tagged releases and release PRs.** Choose the notes format and channel per project. A publishing release PR can review the changelog, then use those notes in the hosted release. Documentation deployments alone do not create package release notes.
 
 ### Contributing another skill
 

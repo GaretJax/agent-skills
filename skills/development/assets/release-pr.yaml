@@ -1,0 +1,27 @@
+schema: 1
+profile: emerging
+versioning: semver
+changes:
+  release:
+    tests: full
+publications:
+  docs:
+    action: deploy
+    destination: documentation site
+    triggers:
+      - push: main
+        revisions: head
+  package:
+    action: release
+    destination: PyPI
+    notes: project
+    triggers:
+      - merge: main
+        pr: release
+  release-notes:
+    action: release
+    destination: GitHub Releases
+    notes: project
+    triggers:
+      - merge: main
+        pr: release

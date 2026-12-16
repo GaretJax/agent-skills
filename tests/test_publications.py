@@ -59,7 +59,10 @@ class PublicationTests(unittest.TestCase):
         for trigger in [{}, {"push": "main", "tag": "v*"}, {"tag": "v*", "revisions": "each"},
                         {"push": "main", "revisions": "all"}, {"manual": "job", "ref": "main"},
                         {"tag": "v**"}, {"push": "refs/heads/main"}, {"push": True},
-                        {"branch": "main"}, {"push": "main", "run": "command"}]:
+                        {"branch": "main"}, {"push": "main", "run": "command"},
+                        {"push": "main", "pr": "release"}, {"merge": "main", "pr": True},
+                        {"merge": "main", "pr": "unknown"}, {"merge": "main", "ref": "refs/heads/main"},
+                        {"merge": "main", "revisions": "head"}]:
             cfg = resolve.read(SKILL / "assets/paretorium.yaml")
             cfg["publications"]["docs"]["triggers"] = [trigger]
             with self.subTest(trigger=trigger), self.assertRaises(ValueError):
@@ -83,7 +86,8 @@ class PublicationTests(unittest.TestCase):
 
     def test_invalid_targets(self):
         for edit in [{"action": "push"}, {"destination": ""}, {"versioning": "latest"},
-                     {"triggers": []}, {"command": "publish"}, {"action_limit": "allowed"}]:
+                     {"triggers": []}, {"command": "publish"}, {"action_limit": "allowed"},
+                     {"notes": "unknown"}, {"action": "deploy", "notes": "project"}]:
             cfg = resolve.read(SKILL / "assets/paretorium.yaml")
             cfg["publications"]["docs"].update(edit)
             with self.subTest(edit=edit), self.assertRaises(ValueError):
@@ -115,6 +119,43 @@ class PublicationTests(unittest.TestCase):
         tagged = candidates(targets, "tag", "v0.2.0")
         self.assertEqual(tagged["stable"]["release_notes"], {"channel": "project"})
         self.assertNotIn("release_notes", targets["stable"])
+
+    def test_notes_override_for_branch_updates(self):
+        config = resolve.read(SKILL / "assets/continuous.yaml")
+        config["publications"]["snapshots"]["notes"] = "project"
+        targets = resolve.resolve(config, [])["publications"]
+        for event in ("push", "merge"):
+            with self.subTest(event=event):
+                snapshot = candidates(targets, event, "main")["snapshots"]
+                self.assertEqual(snapshot["release_notes"], {"channel": "project"})
+
+    def test_unconditional_match_is_not_marked_conditional(self):
+        config = resolve.read(SKILL / "assets/continuous.yaml")
+        config["publications"]["snapshots"]["triggers"].append({"merge": "main", "pr": "release"})
+        targets = resolve.resolve(config, [])["publications"]
+        snapshot = candidates(targets, "merge", "main")["snapshots"]
+        self.assertEqual(len(snapshot["triggers"]), 2)
+        self.assertNotIn("conditional", snapshot)
+        self.assertFalse(snapshot["release_notes"]["committed_changelog"])
+
+    def test_merge_rules_for_both_kinds_are_not_conditional(self):
+        config = resolve.read(SKILL / "assets/release-pr.yaml")
+        config["publications"]["package"]["triggers"].append({"merge": "main", "pr": "ordinary"})
+        targets = resolve.resolve(config, [])["publications"]
+        package = candidates(targets, "merge", "main")["package"]
+        self.assertEqual(len(package["triggers"]), 2)
+        self.assertNotIn("conditional", package)
+
+    def test_merge_rule_without_pr_matches_either_kind(self):
+        config = resolve.read(SKILL / "assets/release-pr.yaml")
+        del config["publications"]["package"]["triggers"][0]["pr"]
+        del config["publications"]["package"]["notes"]
+        targets = resolve.resolve(config, [])["publications"]
+        for kind in ("ordinary", "release", None):
+            with self.subTest(kind=kind):
+                package = candidates(targets, "merge", "main", None, kind)["package"]
+                self.assertNotIn("conditional", package)
+                self.assertEqual(package["release_notes"], {"channel": "project"})
 
     def test_session_notice_is_stateless_and_does_not_grant_permission(self):
         targets = policy("paretorium.yaml")["publications"]

@@ -64,7 +64,7 @@ An explicit strategy takes precedence over a fallback. If the host prohibits the
 
 ### Publication targets
 
-An optional top-level `publications` mapping describes the effects of branch pushes, tag pushes, published releases, manual runs and schedules. Each target selects its own triggers and can override the project's version scheme. Omission leaves the effects unknown. See [versioning and delivery](releases.md) for the event syntax and verification procedure.
+An optional top-level `publications` mapping describes the effects of branch pushes, PR merges, tag pushes, published releases, manual runs and schedules. Each target selects its own triggers and can override the project's version scheme. Release targets can also choose the notes policy. Omission leaves the effects unknown. See [versioning and delivery](releases.md) for the event syntax and verification procedure.
 
 ### Action limits
 

@@ -130,7 +130,11 @@ def main():
         events.add_argument("--" + name, metavar=label,
                             help=f"Preview declared effects of a {name} event")
     parser.add_argument("--ref", help="Full ref for a manual or scheduled workflow")
+    parser.add_argument("--pr-kind", choices=publications.PR_KINDS,
+                        help="Verified PR kind for --merge; omission keeps possible effects")
     args = parser.parse_args()
+    if args.pr_kind is not None and args.merge is None:
+        parser.error("--pr-kind requires --merge")
     try:
         config = read(args.config)
         flags = {"multi_step": args.multi_step, "high_risk": args.high_risk,
@@ -139,7 +143,7 @@ def main():
         event = next((key for key in publications.EVENTS if getattr(args, key) is not None), None)
         if event:
             preview = publications.preview(
-                policy["publications"], event, getattr(args, event), args.ref
+                policy["publications"], event, getattr(args, event), args.ref, args.pr_kind
             )
             if any(t["action"] == "release" for t in preview["candidates"].values()):
                 policy = resolve(config, [*args.change, "release"], **flags)
