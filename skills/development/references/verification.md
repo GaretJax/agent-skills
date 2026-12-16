@@ -42,6 +42,10 @@ Check effects before invoking CI or external systems. Use an isolated environmen
 
 ## Evaluate coverage and report results
 
-Map each important outcome to the scenario that demonstrates it. Include failure handling, recovery and known regressions where relevant. Look for blind spots such as two exporters agreeing on the same incorrect number. Use existing project thresholds. Where no threshold exists, leave percentages optional and prioritize uncovered behaviors where a failure would matter most. Avoid adding tests solely to improve a coverage number.
+Map each important outcome to the scenario that demonstrates it. Include failure handling, recovery and known regressions where relevant. Look for blind spots such as two exporters agreeing on the same incorrect number. Prioritize gaps where a failure would matter most.
+
+Check `README.md`, the applicable `AGENTS.md` files and any project specification they reference. **Coverage targets are optional unless the project specification explicitly requires one.** No profile or risk level introduces a percentage requirement. A coverage badge, historical result or aspirational goal alone creates no gate.
+
+When a target is mandatory, use the specified metric, scope and threshold. For example, a minimum for changed lines applies only to changed lines. Report the requirement, its source and the measured result. If CI enforces a different rule, report the discrepancy and respect required checks. Never invent a threshold or add tests solely to raise a number.
 
 Report what you exercised, the observed result and any remaining gap. Include the command or CI run when useful. Distinguish passed, failed, skipped and unavailable checks. For a bug fix, include the before and after behavior. When runtime matters, measure elapsed time using the same setup and identify the slowest stage.
