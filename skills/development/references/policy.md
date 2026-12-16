@@ -39,7 +39,17 @@ Pick a profile based on the cost of a mistake, the number of people coordinating
 | `versioning` | `inherit`, `none`, `semver`, `calver`, `sequential`, `git` |
 | `docs` | `affected`, `always` |
 
-`inherit` means consult existing project tooling and history. If no convention exists, leave the choice open until needed. Select a merge method only when integrating branches. A direct commit does not require a merge.
+### Git defaults
+
+Only `exploratory` permits `direct-allowed`. Other profiles reject that override, including for editorial changes. A required PR or independent review still forces a topic branch in an exploratory project.
+
+For `inherit`, check contributor instructions, tooling and consistent recent project history. The resolver is offline. Its output includes `fallbacks` only for inherited settings with defaults. Apply these when the repository supplies no convention.
+
+- `messages` falls back to `conventional` with optional scope. Select `free` to use plain descriptive subjects.
+- `merge` falls back to `merge-commit` to preserve branch history and the integration boundary. A linear history by itself does not establish a squash or rebase convention.
+- `versioning` has no fallback. Resolve it from project evidence before preparing a release.
+
+An explicit strategy takes precedence over a fallback. If the host prohibits the selected method, report the conflict. A direct commit does not require a merge. See the [Git workflow](git.md) for examples.
 
 ### Action limits
 

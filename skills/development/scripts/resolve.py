@@ -68,7 +68,13 @@ def resolve(config, kinds):
     actions = config.get("autonomy", {})
     check(actions, dict.fromkeys(ACTIONS, ("allowed", "explicit", "never")), "autonomy")
     policy = {**data["defaults"], **data["profiles"][profile], **overrides}
+    if policy["branch"] == "direct-allowed" and profile != "exploratory":
+        raise ValueError("direct-allowed requires the exploratory profile")
     policy["autonomy"] = {**policy["autonomy"], **actions}
+    policy["fallbacks"] = {
+        key: value for key, value in data["fallbacks"].items()
+        if policy[key] == "inherit"
+    }
     rules = config.get("changes", {})
     if not isinstance(rules, dict):
         raise ValueError("changes must be a mapping")

@@ -5,11 +5,13 @@ description: Apply a repository's development workflow when planning, implementi
 
 # Development
 
+Read [the engineering principles](references/principles.md) for the expectations shared by all profiles. Use [the Git workflow](references/git.md) before choosing a branch, creating commits or integrating a change.
+
 ## Establish the working agreement
 
 1. Identify the repository root, active branch, base branch and local changes. Read applicable instructions, contribution guidelines, CI and release configuration. Preserve unrelated work.
 2. For onboarding, propose the closest profile from [the policy guide](references/policy.md). Start with an [example](assets/exploratory.yaml) and record only intentional deviations. Have the maintainer choose when to change profiles. For other tasks, leave policy files alone unless asked to change them.
-3. Use the project's committed root `.development.yaml`. With no configuration, follow existing project conventions and the request. Do not assume an early-stage workflow from a version number or small team. If evaluating a policy change, use the original policy for the change itself.
+3. Use the project's committed root `.development.yaml`. With no configuration, follow existing project conventions and the request. Use a topic branch unless the project is explicitly exploratory. Where conventions are absent, use Conventional Commits with optional scope and merge PRs with a merge commit. Do not assume an early-stage workflow from a version number or small team. If evaluating a policy change, use the original policy for the change itself.
 4. Classify the actual diff using [the practices](references/practices.md). Include every applicable kind. Revisit this classification if scope changes.
 5. Resolve the policy with the bundled script. For an architectural change that also breaks an API, run from the project root with the path to this skill substituted for `$SKILL_DIR`.
 

@@ -12,7 +12,6 @@ Start with a project-root `.development.yaml` like this one.
 schema: 1
 profile: exploratory
 versioning: semver
-merge: squash
 changes:
   architectural:
     plan: required
@@ -22,6 +21,10 @@ changes:
 Choose from `exploratory`, `emerging`, `established` and `maintenance`. See the [policy guide](skills/development/references/policy.md) for defaults and precedence, the [practices](skills/development/references/practices.md) for the workflow, and [examples](skills/development/assets/) for starting configurations.
 
 Try a prompt such as “Use the development skill to plan a breaking API change. Explain what needs review and stop before editing.”
+
+The [engineering principles](skills/development/references/principles.md) apply across all four profiles. The [Git workflow](skills/development/references/git.md) limits direct commits to exploratory projects. Where project conventions are absent, use Conventional Commits with optional scopes and preserve PR history with merge commits.
+
+See [Paretorium as a worked example](examples/paretorium.md) for a library with a lightweight backlog, documentation deployment and a separate package release process.
 
 ### Preview the policy
 

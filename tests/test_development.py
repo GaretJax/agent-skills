@@ -88,3 +88,20 @@ class DevelopmentTests(unittest.TestCase):
             self.assertEqual(policy["review"], "independent")
             self.assertEqual(policy["compatibility"], "document")
             self.assertEqual(policy["branch"], "topic")
+
+    def test_git_fallbacks_preserve_inheritance(self):
+        out = resolve.resolve(project(), [])
+        self.assertEqual((out["messages"], out["merge"]), ("inherit", "inherit"))
+        self.assertEqual(out["fallbacks"], {"messages": "conventional", "merge": "merge-commit"})
+        plain = resolve.resolve(project(messages="free"), [])
+        self.assertEqual(plain["fallbacks"], {"merge": "merge-commit"})
+        explicit = resolve.resolve(project(messages="free", merge="squash"), [])
+        self.assertEqual(explicit["fallbacks"], {})
+
+    def test_direct_commits_only_in_exploratory_projects(self):
+        for profile in ("emerging", "established", "maintenance"):
+            with self.subTest(profile=profile), self.assertRaisesRegex(ValueError, "exploratory"):
+                resolve.resolve(project(profile=profile, branch="direct-allowed",
+                                        pr="optional", review="self"), ["editorial"])
+        self.assertEqual(resolve.resolve(project(), ["editorial"])["branch"], "direct-allowed")
+        self.assertEqual(resolve.resolve(project(pr="required"), [])["branch"], "topic")

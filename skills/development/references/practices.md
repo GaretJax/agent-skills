@@ -20,7 +20,7 @@ Use all applicable kinds. A feature that changes a public contract may also be a
 
 When an issue is required, find or prepare one describing the problem, scope and acceptance criteria. Obtain the required tracking reference before implementation. If creating it is outside scope, provide the draft and continue analysis. A required plan should state the approach, tradeoffs and verification steps. Use the existing issue or PR when possible.
 
-Use a topic branch when required. Keep unrelated edits out of the change. If the project permits direct commits, first check the target branch and protection rules. Keep experiments isolated from released behavior.
+Choose the branch using the [Git workflow](git.md). Check which pushes, merges and tags trigger external effects before deciding where to stop.
 
 ## Implement and verify
 
@@ -32,11 +32,7 @@ Use a topic branch when required. Keep unrelated edits out of the change. If the
 
 ## Commit and integrate
 
-A checkpoint may capture a broad but coherent experiment. Logical commits group related work by purpose. Atomic commits isolate one independently testable, reversible change. Stage only the intended content. Use the repository's message style, or `type(scope): summary` for conventional messages, with an explicit breaking-change marker when appropriate.
-
-A PR should explain the outcome, link any tracking issue, summarize verification and call out risks or migration steps. For independent review, wait for an eligible reviewer other than the author to approve the current change. Check CI and outstanding review requests before merging.
-
-Use the selected integration method. Squash combines the work into one commit. Rebase replays commits onto the base. A merge commit preserves branch history. Fast-forward only requires an ancestor relationship. If the host cannot perform the chosen method, report the conflict and leave the branch intact.
+Follow the [Git workflow](git.md) for commit boundaries, message style, PR content and integration. For independent review, wait for an eligible reviewer other than the author to approve the current change.
 
 ## Release only when requested
 

@@ -11,6 +11,11 @@ defaults:
     release: explicit
     deploy: explicit
 
+# Consult these only when no project convention resolves an inherited setting.
+fallbacks:
+  messages: conventional
+  merge: merge-commit
+
 profiles:
   exploratory:
     branch: direct-allowed
