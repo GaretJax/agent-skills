@@ -58,7 +58,7 @@ def check(values, options, location):
             raise ValueError(f"{location}.{key} must be one of {options[key]}")
 
 
-def resolve(config, kinds, *, multi_step=False, high_risk=False):
+def resolve(config, kinds, *, multi_step=False, high_risk=False, new_library=False):
     data = read(PROFILES)
     if not isinstance(config, dict) or type(config.get("schema")) is not int or config["schema"] != 1:
         raise ValueError("expected a mapping with schema: 1")
@@ -80,6 +80,12 @@ def resolve(config, kinds, *, multi_step=False, high_risk=False):
     }
     if policy["tracking"] == "inherit":
         policy["fallbacks"]["tracking"] = data["tracking_fallbacks"][profile]
+    # The caller establishes that this is a new versioned library. Never
+    # infer that from maturity or replace an explicitly selected scheme.
+    if new_library and policy["versioning"] in ("inherit", "semver"):
+        policy["versioning"] = "semver"
+        policy["initial_version"] = "0.1.0"
+        policy["pre_1_breaking_bump"] = "minor"
     policy["publications"] = publications.validate(
         config.get("publications", {}), policy, OPTIONS["versioning"]
     )
@@ -113,6 +119,8 @@ def main():
                         help="The task has dependent implementation steps")
     parser.add_argument("--high-risk", action="store_true",
                         help="A mistake would be costly to reverse")
+    parser.add_argument("--new-library", action="store_true",
+                        help="Initialize a versioned library with no existing version convention")
     events = parser.add_mutually_exclusive_group()
     for name in publications.EVENTS:
         label = "WORKFLOW" if name in ("manual", "schedule") else "NAME"
@@ -122,7 +130,8 @@ def main():
     args = parser.parse_args()
     try:
         config = read(args.config)
-        flags = {"multi_step": args.multi_step, "high_risk": args.high_risk}
+        flags = {"multi_step": args.multi_step, "high_risk": args.high_risk,
+                 "new_library": args.new_library}
         policy = resolve(config, args.change, **flags)
         event = next((key for key in publications.EVENTS if getattr(args, key) is not None), None)
         if event:

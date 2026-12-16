@@ -100,3 +100,51 @@ class PublicationTests(unittest.TestCase):
     def test_undeclared_publications_do_not_infer_targets(self):
         policy = resolve.resolve({"schema": 1, "profile": "established"}, [])
         self.assertEqual(candidates(policy["publications"], "push", "main"), {})
+
+    def test_release_notes_follow_event_even_on_one_target(self):
+        config = resolve.read(SKILL / "assets/continuous.yaml")
+        config["publications"]["stable"]["triggers"].append({"push": "main"})
+        targets = resolve.resolve(config, [])["publications"]
+        outputs = candidates(targets, "push", "main")
+        for name in ("snapshots", "stable"):
+            self.assertEqual(outputs[name]["release_notes"], {
+                "channel": "github-releases", "committed_changelog": False,
+                "bundle_in_artifact": "preferred",
+            })
+        self.assertNotIn("release_notes", outputs["preview"])
+        tagged = candidates(targets, "tag", "v0.2.0")
+        self.assertEqual(tagged["stable"]["release_notes"], {"channel": "project"})
+        self.assertNotIn("release_notes", targets["stable"])
+
+    def test_session_notice_is_stateless_and_does_not_grant_permission(self):
+        targets = policy("paretorium.yaml")["publications"]
+        for event, ref in [("push", "main"), ("tag", "v0.2.0")]:
+            preview = publications.preview(targets, event, ref)
+            self.assertEqual(preview["session_notice"], "warn-before-first-or-changed-effect")
+            self.assertEqual(preview, publications.preview(targets, event, ref))
+            for target in preview["candidates"].values():
+                self.assertEqual(target["action_limit"], "explicit")
+        self.assertNotIn("session_notice", publications.preview(targets, "push", "topic"))
+
+    def test_session_authorization_cannot_come_from_policy(self):
+        cfg = resolve.read(SKILL / "assets/continuous.yaml")
+        cfg["publications"]["snapshots"]["session_authorized"] = True
+        with self.assertRaisesRegex(ValueError, "session_authorized"):
+            resolve.resolve(cfg, [])
+
+    def test_cli_new_library_keeps_target_overrides(self):
+        result = subprocess.run(
+            [sys.executable, str(SKILL / "scripts/resolve.py"),
+             str(SKILL / "assets/paretorium.yaml"), "--new-library", "--tag", "v0.1.0"],
+            check=True, text=True, capture_output=True)
+        data = json.loads(result.stdout)
+        self.assertEqual(data["initial_version"], "0.1.0")
+        self.assertEqual(data["publications"]["docs"]["versioning"], "git")
+        self.assertEqual(data["publication_preview"]["candidates"]["package"]["versioning"], "semver")
+
+    def test_other_branches_leave_notes_to_the_project(self):
+        cfg = resolve.read(SKILL / "assets/continuous.yaml")
+        cfg["publications"]["stable"]["triggers"].append({"push": "release/*"})
+        targets = resolve.resolve(cfg, [])["publications"]
+        candidate = candidates(targets, "push", "release/1.x")["stable"]
+        self.assertEqual(candidate["release_notes"], {"channel": "project"})

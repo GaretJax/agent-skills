@@ -134,3 +134,20 @@ class DevelopmentTests(unittest.TestCase):
             self.assertEqual(policy["plan_storage"], "local")
         for profile in ("established", "maintenance"):
             self.assertEqual(resolve.resolve(project(profile=profile), [])["plan"], "required")
+
+    def test_new_library_versioning_is_opt_in(self):
+        for scheme in ("inherit", "semver"):
+            config = project(versioning=scheme)
+            new = resolve.resolve(config, [], new_library=True)
+            self.assertEqual(new["versioning"], "semver")
+            self.assertEqual(new["initial_version"], "0.1.0")
+            self.assertEqual(new["pre_1_breaking_bump"], "minor")
+            existing = resolve.resolve(config, [])
+            self.assertNotIn("initial_version", existing)
+            self.assertEqual(existing["versioning"], scheme)
+
+    def test_new_library_keeps_explicit_schemes(self):
+        for scheme in ("calver", "git", "sequential", "none"):
+            out = resolve.resolve(project(versioning=scheme), [], new_library=True)
+            self.assertEqual(out["versioning"], scheme)
+            self.assertNotIn("initial_version", out)

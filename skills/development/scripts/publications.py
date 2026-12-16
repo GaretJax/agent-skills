@@ -72,7 +72,18 @@ def preview(targets, event, value, ref=None):
         matched = [r for r in target["triggers"] if matches(r, event, value, ref)]
         if matched:
             effects[name] = {**target, "triggers": matched}
-    return {"event": event, "value": value, "ref": ref, "candidates": effects}
+            if target["action"] == "release":
+                # Choose by matched event, even for a target with several triggers.
+                effects[name]["release_notes"] = (
+                    {"channel": "github-releases", "committed_changelog": False,
+                     "bundle_in_artifact": "preferred"}
+                    if event == "push" and value == "main" else {"channel": "project"}
+                )
+    result = {"event": event, "value": value, "ref": ref, "candidates": effects}
+    if effects and event in ("push", "tag"):
+        # The agent handles conversation state. The resolver holds no grants.
+        result["session_notice"] = "warn-before-first-or-changed-effect"
+    return result
 
 
 def validate(targets, policy, schemes):

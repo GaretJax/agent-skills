@@ -55,6 +55,13 @@ skill=skills/development
 
 The first preview selects snapshots and staging. The second selects PyPI. The third lists no publication because Paretorium's manual release workflow only builds and checks artifacts. The [release guide](skills/development/references/releases.md) explains what to verify against real CI before acting. These commands perform no network operations.
 
+### Release defaults
+
+- **Session approval.** Before the first publishing push or merge, the agent warns about downstream effects. You can authorize one operation or matching operations for this session. A new session starts fresh.
+- **New versioned libraries.** Use `--new-library` when no convention exists. The default is SemVer starting at `0.1.0`. A breaking change before 1.0 increments the minor version.
+- **Continuous releases from main.** Use GitHub Releases. Prefer generating the same notes into the artifact at build time. Keep changelogs for this stream out of Git.
+- **Tagged releases.** Choose the notes format and channel per project. Documentation deployments alone do not create package release notes.
+
 ### Contributing another skill
 
 Add `skills/<name>/SKILL.md` with a name and description in YAML front matter. Keep its examples, references and scripts alongside it and link it here. Put tests in [tests/](tests/). Run the suite from the collection root.

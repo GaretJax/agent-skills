@@ -54,7 +54,7 @@ For `inherit`, check contributor instructions, tooling and consistent recent pro
 
 - `messages` falls back to `conventional` with optional scope. Select `free` to use plain descriptive subjects.
 - `merge` falls back to `merge-commit` to preserve branch history and the integration boundary. A linear history by itself does not establish a squash or rebase convention.
-- `versioning` has no fallback. Resolve it from project evidence before preparing a release.
+- Resolve `versioning` from project evidence. For new versioned libraries without a convention, pass `--new-library` for SemVer starting at `0.1.0` and minor bumps for pre-1.0 breaking changes.
 
 An explicit strategy takes precedence over a fallback. If the host prohibits the selected method, report the conflict. A direct commit does not require a merge. See the [Git workflow](git.md) for examples.
 
@@ -69,6 +69,8 @@ An optional top-level `publications` mapping describes the effects of branch pus
 - `explicit` (default) requires a direct request or existing explicit authorization for that action.
 - `allowed` permits the action within delegated work, subject to actual authorization, host rules and other applicable instructions.
 - `never` leaves that action to a maintainer.
+
+Warn before the first push or merge with publication effects in every session. The user can explicitly authorize matching actions and effects for the rest of the session. Recheck scope and use [the session rules](releases.md#check-authorization-before-triggering-automation) before acting. The resolver never stores permissions.
 
 Permission for one action does not imply permission for another. A release request never implies deployment unless explicitly included. No value authorizes rewriting shared history or bypassing required review.
 

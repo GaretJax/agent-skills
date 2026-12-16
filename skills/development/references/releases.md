@@ -24,9 +24,20 @@ The offline resolver lists declared candidates in `publication_preview.candidate
 
 ## Check authorization before triggering automation
 
-Check the initiating action and all candidate effects. An instruction to prepare a release permits local preparation only. For an authorized merge to `main`, consider the resulting push and any downstream deployments. For a tag push, check both tag and publication rules. Publishing a hosted release can itself start a second workflow.
+### Before the first publishing push or merge in a session
 
-Read each target's `action_limit` from the preview. Apply the corresponding release or deployment permission. A trigger declaration describes what happens and cannot grant authority. If a required effect exceeds the authorized scope, stop before the initiating action and report which output is affected. Prefer an authorized check-only route when available. Do not bypass an approval environment or disable a workflow to complete a push.
+1. Check the initiating action and every downstream effect. Include the resulting branch push for merges and the release triggered by a tag push. Read each target's `action_limit` and verify the actual workflows. The preview's `session_notice` is a reminder. The resolver cannot know who authorized what.
+2. **Warn before acting.** Name the repository, ref, affected artifacts or sites, destinations, and whether publication covers each commit or only the tip. Give this warning on the first affected action of every session, including when the push itself is already authorized. Skip the warning for a verified build-only action.
+3. If current authorization already covers the action and identified effects, proceed after the warning. Otherwise ask once, offering approval for this operation or for matching operations throughout the current session. Wait for a decision before triggering the effect. A warning or silence grants no permission.
+
+> Pushing to `example/library:main` publishes a snapshot for each new commit and deploys the tip to staging. Should I push once, or may I make further pushes with these same effects for the rest of this session?
+
+### Subsequent actions
+
+- Keep an explicit session grant in conversation context only. Match the repository, operations authorized, branch or ref scope, destinations, outputs and publication behavior. Recheck the effective workflows on each action. For a covered operation, proceed without asking again. A one-time approval ends after that operation.
+- Warn again before a new or changed effect, including a new destination or a switch from tip-only to per-commit publication. Get authorization for anything outside the grant. A grant for pushes to `main` does not cover a tag push, a manual release or a merge unless expressly included.
+- Honor revocation immediately. Discard session grants at session end. Never save them to policy files, local state or long-term memory. A grant cannot override `never`, host protections or required reviews.
+- If a required effect exceeds the authorized scope, stop before the initiating action and offer a check-only route if available. Never disable a workflow to complete a push.
 
 ## Choose the version
 
@@ -43,13 +54,28 @@ Locate the last published artifact in the same channel and its source revision. 
 
 Check prerelease identifiers, package-format constraints and channel rules. Keep prereleases off stable channels unless explicitly promoted. Respect `compatibility: preserve` even when a larger version number is available. Never silently graduate a project to 1.0.
 
-For a new versioned project, choose a scheme and starting version with the maintainer before the first publication. In an existing 0.x series, inspect the project's compatibility rules. For example, a project that reserves pre-1.0 minor bumps for incompatible changes could move from `0.4.2` to `0.5.0` and document the migration. Never infer that policy from a leading zero alone.
+### New libraries
+
+For a **new versioned library without an existing convention**, use SemVer starting at `0.1.0`. Pass `--new-library` when initializing the library. The resolver returns the initial version and pre-1.0 breaking-change rule. It preserves explicit alternative schemes and per-target overrides. Omit this flag for ongoing releases. Never reset an existing library to its initial version.
+
+For libraries following this convention, increment the minor component for pre-1.0 breaking changes, reset the patch component and document the migration. A breaking change from `0.4.2` produces `0.5.0`. A compatible fix produces `0.4.3`. Follow existing project rules where defined.
 
 ## Prepare release notes
 
-Use the project's established channel and format. Group changes by user impact since the previous public release. Highlight breaking changes and migration instructions first, then new behavior, fixes, compatibility constraints and known issues. Link supporting PRs where useful. Keep internal planning notes private.
+Choose the channel by **how the particular release was initiated**. A repository can continuously publish snapshots and also publish tagged stable releases. A deployment alone, such as updating a documentation site, requires no package release notes.
 
-When the project maintains `CHANGELOG.md`, update its unreleased section as changes land, then move the relevant entries under the version and release date during preparation. Reuse that text for hosted release notes. When it uses GitHub Releases alone, draft the notes there or locally before publication. If the project has no convention, provide the draft in the handoff and leave the publication channel undecided. Continuous snapshots can be identified by revision and comparison link without creating a public release for each build.
+### Continuous releases from the main branch
+
+- Use GitHub Releases as the public record. Never maintain or commit a changelog for this stream. Do not delete an existing changelog belonging to a separate tagged stream.
+- Generate user-facing notes from the changes since the previous published revision in the same channel. For per-commit delivery, use consecutive release boundaries. For tip-only delivery, cover the full interval since the last delivered tip. Match each set of notes to an immutable version and revision.
+- Prefer generating the notes before packaging and embedding that same text in the artifact when the format permits. Use a temporary build directory. Inspect the built package for the notes and publish the same text to GitHub Releases. Keep generated files out of Git.
+- Check whether creating a release or its tag triggers another publication. Use the project's existing automation, verify the exact source revision, and prevent recursive publication or duplicate releases. If automation is missing, propose the change or prepare the notes within scope. Publishing a GitHub Release requires authorization.
+
+### Tagged releases
+
+Let the project choose. Inspect the merge strategy, release tooling and documentation workflow. A reviewed changelog may suit projects that publish versioned documentation. A project with curated PR titles may generate hosted notes at tag time. Reuse the project's chosen source and avoid duplicating manual work. If no choice is documented, provide a draft and leave the channel undecided. Apply the same project-specific approach to scheduled or manual releases unless they implement an established continuous or tagged workflow.
+
+For all channels, lead with breaking changes and migration instructions, then cover user-visible features, fixes, compatibility constraints and known issues. Include helpful links and exclude private working notes.
 
 ## Verify delivery
 
