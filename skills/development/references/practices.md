@@ -18,7 +18,7 @@ Use all applicable kinds. A feature that changes a public contract may also be a
 
 ## Before editing
 
-When an issue is required, find or prepare one describing the problem, scope and acceptance criteria. Obtain the required tracking reference before implementation. If creating it is outside scope, provide the draft and continue analysis. A required plan should state the approach, tradeoffs and verification steps. Use the existing issue or PR when possible.
+Apply [work tracking and planning](planning.md). Check existing commitments, define acceptance criteria and satisfy the applicable tracking and planning requirements before implementation.
 
 Choose the branch using the [Git workflow](git.md). Check which pushes, merges and tags trigger external effects before deciding where to stop.
 

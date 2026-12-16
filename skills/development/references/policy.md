@@ -11,8 +11,8 @@ Pick a profile based on the cost of a mistake, the number of people coordinating
 
 | Profile | Integration | Tracking and review | Verification |
 | --- | --- | --- | --- |
-| exploratory | Direct commits allowed, larger checkpoints | Optional issue, plan and PR. Self-review | Targeted |
-| emerging | Topic branch, logical commits | PR and self-review | Regression |
+| exploratory | Direct commits allowed, larger checkpoints | Local backlog, optional issue and PR. Self-review | Targeted |
+| emerging | Topic branch, logical commits | Local backlog, PR and self-review | Regression |
 | established | Topic branch, atomic commits | Issue, plan, PR and independent approval | Regression |
 | maintenance | As established, preserve compatibility | As established | Full suite |
 
@@ -32,12 +32,19 @@ Pick a profile based on the cost of a mistake, the number of people coordinating
 
 | Project-only setting | Options |
 | --- | --- |
+| `tracking` | `inherit`, `local`, `github` |
 | `branch` | `direct-allowed`, `topic` |
 | `commits` | `checkpoint`, `logical`, `atomic` |
 | `messages` | `inherit`, `conventional`, `free` |
 | `merge` | `inherit`, `squash`, `rebase`, `merge-commit`, `ff-only` |
 | `versioning` | `inherit`, `none`, `semver`, `calver`, `sequential`, `git` |
 | `docs` | `affected`, `always` |
+
+### Tracking and plans
+
+`tracking` selects where to record follow-up work. With `inherit`, respect the project's tracker and consult `fallbacks.tracking` only when there is no convention. Exploratory and emerging profiles default to local `todo.md`. Established and maintenance profiles default to GitHub issues. An `issue: required` rule independently requires a real issue for the current change.
+
+Use `--multi-step` or `--high-risk` when applicable. Either raises `plan` to `required` in any profile. A required plan stays local, even when the project requires a public issue. The resolver reports `plan_storage: local` and never writes a plan. Keep `todo.md` local too. Put specifications and decisions in an issue or PR unless the maintainer explicitly requests separate documents. See [work tracking and planning](planning.md).
 
 ### Git defaults
 
@@ -77,4 +84,4 @@ changes:
     compatibility: migration
 ```
 
-An architectural change that also breaks an API requires a plan, independent approval, full tests and migration instructions. A routine fix keeps the emerging defaults. Unknown settings, duplicate keys and unsupported schema versions are errors. Omit `--change` to inspect the base policy only.
+An architectural change that also breaks an API requires a plan, independent approval, full tests and migration instructions. A routine fix keeps the emerging defaults. Unknown settings, duplicate keys and unsupported schema versions are errors. Omit change and risk flags to inspect the base policy only.

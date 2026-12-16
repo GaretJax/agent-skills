@@ -90,12 +90,12 @@ class DevelopmentTests(unittest.TestCase):
             self.assertEqual(policy["branch"], "topic")
 
     def test_git_fallbacks_preserve_inheritance(self):
-        out = resolve.resolve(project(), [])
+        out = resolve.resolve(project(tracking="local"), [])
         self.assertEqual((out["messages"], out["merge"]), ("inherit", "inherit"))
         self.assertEqual(out["fallbacks"], {"messages": "conventional", "merge": "merge-commit"})
-        plain = resolve.resolve(project(messages="free"), [])
+        plain = resolve.resolve(project(tracking="local", messages="free"), [])
         self.assertEqual(plain["fallbacks"], {"merge": "merge-commit"})
-        explicit = resolve.resolve(project(messages="free", merge="squash"), [])
+        explicit = resolve.resolve(project(tracking="local", messages="free", merge="squash"), [])
         self.assertEqual(explicit["fallbacks"], {})
 
     def test_direct_commits_only_in_exploratory_projects(self):
@@ -105,3 +105,32 @@ class DevelopmentTests(unittest.TestCase):
                                         pr="optional", review="self"), ["editorial"])
         self.assertEqual(resolve.resolve(project(), ["editorial"])["branch"], "direct-allowed")
         self.assertEqual(resolve.resolve(project(pr="required"), [])["branch"], "topic")
+
+    def test_tracking_fallbacks(self):
+        for profile, tracker in (("exploratory", "local"), ("emerging", "local"),
+                                 ("established", "github"), ("maintenance", "github")):
+            with self.subTest(profile=profile):
+                policy = resolve.resolve(project(profile=profile), [])
+                self.assertEqual(policy["tracking"], "inherit")
+                self.assertEqual(policy["fallbacks"]["tracking"], tracker)
+                self.assertEqual(policy["plan_storage"], "local")
+
+    def test_tracking_and_issue_requirements_are_independent(self):
+        config = project(tracking="local", changes={"breaking": {"issue": "required"}})
+        policy = resolve.resolve(config, ["breaking"])
+        self.assertEqual(policy["issue"], "required")
+        self.assertNotIn("tracking", policy["fallbacks"])
+        self.assertEqual(policy["autonomy"]["issue"], "explicit")
+        self.assertEqual(resolve.resolve(project(tracking="github"), [])["issue"], "optional")
+        with self.assertRaises(ValueError):
+            resolve.resolve(project(tracking="committed"), [])
+
+    def test_planning_triggers(self):
+        self.assertEqual(resolve.resolve(project(), ["bugfix"])["plan"], "optional")
+        for flags in ({"multi_step": True}, {"high_risk": True},
+                      {"multi_step": True, "high_risk": True}):
+            policy = resolve.resolve(project(plan="optional"), ["bugfix"], **flags)
+            self.assertEqual(policy["plan"], "required")
+            self.assertEqual(policy["plan_storage"], "local")
+        for profile in ("established", "maintenance"):
+            self.assertEqual(resolve.resolve(project(profile=profile), [])["plan"], "required")

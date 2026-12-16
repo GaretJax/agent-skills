@@ -24,6 +24,8 @@ Try a prompt such as “Use the development skill to plan a breaking API change.
 
 The [engineering principles](skills/development/references/principles.md) apply across all four profiles. The [Git workflow](skills/development/references/git.md) limits direct commits to exploratory projects. Where project conventions are absent, use Conventional Commits with optional scopes and preserve PR history with merge commits.
 
+The [planning guide](skills/development/references/planning.md) keeps `todo.md` and implementation plans local. Established and maintenance projects default to GitHub issues. Keep specifications and design decisions in issues or PRs unless separate documents are requested.
+
 See [Paretorium as a worked example](examples/paretorium.md) for a library with a lightweight backlog, documentation deployment and a separate package release process.
 
 ### Preview the policy

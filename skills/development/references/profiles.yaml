@@ -1,4 +1,5 @@
 defaults:
+  tracking: inherit
   versioning: inherit
   merge: inherit
   messages: inherit
@@ -15,6 +16,12 @@ defaults:
 fallbacks:
   messages: conventional
   merge: merge-commit
+
+tracking_fallbacks:
+  exploratory: local
+  emerging: local
+  established: github
+  maintenance: github
 
 profiles:
   exploratory:

@@ -21,6 +21,7 @@ GATES = {
 }
 OPTIONS = {
     **GATES,
+    "tracking": ("inherit", "local", "github"),
     "branch": ("direct-allowed", "topic"),
     "commits": ("checkpoint", "logical", "atomic"),
     "messages": ("inherit", "conventional", "free"),
@@ -55,7 +56,7 @@ def check(values, options, location):
             raise ValueError(f"{location}.{key} must be one of {options[key]}")
 
 
-def resolve(config, kinds):
+def resolve(config, kinds, *, multi_step=False, high_risk=False):
     data = read(PROFILES)
     if not isinstance(config, dict) or type(config.get("schema")) is not int or config["schema"] != 1:
         raise ValueError("expected a mapping with schema: 1")
@@ -75,6 +76,8 @@ def resolve(config, kinds):
         key: value for key, value in data["fallbacks"].items()
         if policy[key] == "inherit"
     }
+    if policy["tracking"] == "inherit":
+        policy["fallbacks"]["tracking"] = data["tracking_fallbacks"][profile]
     rules = config.get("changes", {})
     if not isinstance(rules, dict):
         raise ValueError("changes must be a mapping")
@@ -87,6 +90,9 @@ def resolve(config, kinds):
             raise ValueError(f"unknown change kind {kind}")
         for key, value in rules.get(kind, {}).items():
             policy[key] = max(policy[key], value, key=GATES[key].index)
+    if multi_step or high_risk:
+        policy["plan"] = "required"
+    policy["plan_storage"] = "local"
     if policy["review"] == "independent":
         policy["pr"] = "required"
     if policy["pr"] == "required":
@@ -98,9 +104,15 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("config", type=Path)
     parser.add_argument("--change", action="append", choices=KINDS, default=[])
+    parser.add_argument("--multi-step", action="store_true",
+                        help="The task has dependent implementation steps")
+    parser.add_argument("--high-risk", action="store_true",
+                        help="A mistake would be costly to reverse")
     args = parser.parse_args()
     try:
-        print(json.dumps(resolve(read(args.config), args.change), indent=2))
+        policy = resolve(read(args.config), args.change,
+                         multi_step=args.multi_step, high_risk=args.high_risk)
+        print(json.dumps(policy, indent=2))
     except (ValueError, OSError, yaml.YAMLError) as exc:
         parser.error(str(exc))
 

@@ -6,7 +6,7 @@ Apply these across profiles. Use project policy to decide how much process each 
 2. **Give each change one purpose.** Include the implementation, tests and documentation needed to achieve it. Separate unrelated cleanup. A prototype may replace an entire subsystem in one checkpoint if it answers one question.
 3. **Make the cost of reversal visible.** Identify affected callers, persisted state and deployed components. When a revert would leave data or consumers behind, describe recovery before integration.
 4. **Verify the claim being made.** Exercise the changed behavior. Distinguish a test in simulation from evidence on a deployed system. State what remains unverified and why it matters.
-5. **Preserve the reasoning people will need later.** Put non-obvious constraints, rejected alternatives and migration instructions where the next maintainer will find them. Use a commit body for a local tradeoff and a decision record for a lasting architectural choice.
+5. **Preserve the reasoning people will need later.** Put non-obvious constraints, rejected alternatives and migration instructions where the next maintainer will find them. Use a commit body for a local tradeoff and an issue or PR section for a lasting architectural choice. Create a separate decision record only when requested.
 6. **Respect ownership.** Preserve work in progress and existing contracts. Keep implementation, publication, approval and deployment separate. An agent can prepare the next step without taking it.
 
 ## Example

@@ -27,7 +27,7 @@ Account for these effects when checking the scope of the request and the relevan
 
 Keep a bug fix and its regression test together when separating them would leave a failing revision. Split a preparatory refactor if reviewers can verify behavior is unchanged. A single-file edit may contain unrelated changes. A multi-file change may be atomic.
 
-Inspect staged and unstaged diffs separately. Stage only the intended paths or hunks. Check the complete proposed commit, including previously staged content. Leave other people's staged work intact. If isolation is unclear, prepare a patch or stop before committing. Respect hooks and signing requirements.
+Inspect staged and unstaged diffs separately. Stage only the intended paths or hunks. Exclude local `todo.md` files and implementation plans from every commit, including checkpoints. See [private working files](planning.md#keep-working-files-private). Check the complete proposed commit, including previously staged content. Leave other people's staged work intact. If isolation is unclear, prepare a patch or stop before committing. Respect hooks and signing requirements.
 
 ## Write the durable message
 
