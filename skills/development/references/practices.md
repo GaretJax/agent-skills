@@ -27,7 +27,7 @@ Choose the branch using the [Git workflow](git.md). Check which pushes, merges a
 - Prefer the smallest coherent change that meets the acceptance criteria. Preserve existing interfaces unless a deliberate break is within scope.
 - With flexible compatibility, identify any break. With document, record it in user-facing documentation. With migration, include concrete before and after usage and transition steps. With preserve, retain the old contract or flag a conflict before changing it.
 - Update affected examples, public documentation and configuration guidance. With `docs: always`, include a documentation update for every change.
-- Targeted checks exercise the changed behavior. Regression checks add relevant surrounding suites and prevention of recurrence. Full checks include the complete project test and build gates. Use project commands from trusted documentation or CI. Report skipped, failing and unavailable checks separately.
+- Follow [testing and verification](verification.md) for targeted, regression and full checks. Use project commands from trusted documentation or CI. Report skipped, failing and unavailable checks separately.
 - Inspect the final diff for unexpected files, sensitive data, missing cases and unrelated churn. A self-review cannot satisfy independent approval.
 
 ## Commit and integrate

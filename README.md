@@ -28,6 +28,16 @@ The [planning guide](skills/development/references/planning.md) keeps `todo.md` 
 
 See [Paretorium as a worked example](examples/paretorium.md) for a library with a lightweight backlog, documentation deployment and a separate package release process.
 
+### Test the user journey
+
+The [verification guide](skills/development/references/verification.md) favors fast end-to-end checks through the public interface. Add narrower tests when they catch a distinct risk. Use `--high-risk` to require the full suite before integration, even for exploratory work.
+
+For a focused check of this skill, run the following from the collection root after the environment setup below. The [end-to-end tests](tests/test_workflow_e2e.py) copy the skill to a temporary location and invoke its CLI from a separate project. They check both valid policy decisions and the diagnostics a user sees for invalid input.
+
+```sh
+.venv/bin/python -m unittest discover -s tests -p 'test_workflow_e2e.py' -v
+```
+
 ### Preview the policy
 
 Run these commands from this collection's root with Python 3.10 or later. The resolver reads YAML and prints JSON. It makes no repository changes.

@@ -63,3 +63,14 @@ This change has dependent steps, so pass `--multi-step` to the resolver and keep
 ### Matched-design shift chart
 
 Leave this item parked unless selected. A request to improve an adjacent plot does not activate it.
+
+## Test what the consumer sees
+
+Two small end-to-end tests in this snapshot provide complementary evidence.
+
+- [A study outside the checkout](https://github.com/GaretJax/paretorium/blob/e545cfa99dd53cebdca5f823e94140c5c11be55d/tests/test_framework.py) creates a study in a temporary directory, invokes the CLI for validation and evaluation, and parses the JSON. A square of side 3 must yield mean area 9 with the expected units. That known answer detects an error shared by every exporter.
+- [CSV and JSON interchange](https://github.com/GaretJax/paretorium/blob/e545cfa99dd53cebdca5f823e94140c5c11be55d/tests/test_interchange.py) runs the same study twice with three samples and seed 42. It compares design IDs, feasibility rates, Pareto membership and other fields across representations. This detects inconsistencies between exporters. Agreement alone cannot establish that the underlying computation is correct.
+
+For the proposed progress reporting change, extend the existing CLI scenario. Run the same tiny seeded input with progress enabled and disabled. Parse standard output, compare the substantive results and verify that progress reaches standard error when requested. This exercises the real argument parser, evaluation and output streams. A mock asserting that a logging helper was called could miss a corrupted JSON stream.
+
+For release verification, exercise the built wheel in a clean environment as described in the [release workflow](https://github.com/GaretJax/paretorium/blob/e545cfa99dd53cebdca5f823e94140c5c11be55d/.github/workflows/release.yml). A successful source-tree test cannot establish that the package contains everything the consumer needs.

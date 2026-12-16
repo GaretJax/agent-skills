@@ -40,6 +40,10 @@ Pick a profile based on the cost of a mistake, the number of people coordinating
 | `versioning` | `inherit`, `none`, `semver`, `calver`, `sequential`, `git` |
 | `docs` | `affected`, `always` |
 
+### Verification
+
+`tests` sets the minimum scope before integration. Prefer a small, deterministic end-to-end test of the user journey during iteration, regardless of profile. Apply the strictest scope across matching changes. Use `--high-risk` to require `full` verification before integration in any profile. A multi-step task alone requires planning without raising test scope. See [testing and verification](verification.md).
+
 ### Tracking and plans
 
 `tracking` selects where to record follow-up work. With `inherit`, respect the project's tracker and consult `fallbacks.tracking` only when there is no convention. Exploratory and emerging profiles default to local `todo.md`. Established and maintenance profiles default to GitHub issues. An `issue: required` rule independently requires a real issue for the current change.

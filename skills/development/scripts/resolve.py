@@ -103,6 +103,9 @@ def resolve(config, kinds, *, multi_step=False, high_risk=False, new_library=Fal
             policy[key] = max(policy[key], value, key=GATES[key].index)
     if multi_step or high_risk:
         policy["plan"] = "required"
+    # Scope governs the final check. Keep the edit loop focused in every profile.
+    if high_risk:
+        policy["tests"] = "full"
     policy["plan_storage"] = "local"
     if policy["review"] == "independent":
         policy["pr"] = "required"
@@ -118,7 +121,7 @@ def main():
     parser.add_argument("--multi-step", action="store_true",
                         help="The task has dependent implementation steps")
     parser.add_argument("--high-risk", action="store_true",
-                        help="A mistake would be costly to reverse")
+                        help="Require a local plan and full verification before integration")
     parser.add_argument("--new-library", action="store_true",
                         help="Initialize a versioned library with no existing version convention")
     events = parser.add_mutually_exclusive_group()
